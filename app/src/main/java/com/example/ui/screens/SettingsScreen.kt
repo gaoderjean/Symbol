@@ -32,6 +32,7 @@ import com.example.model.HandleSizeOption
 import com.example.model.OverlaySettings
 import com.example.model.TapBehaviorOption
 import com.example.ui.components.EdgeDockInteractiveCard
+import com.example.ui.components.ImeSetupCard
 import com.example.ui.components.ThemeCustomizerCard
 import kotlin.math.roundToInt
 
@@ -40,9 +41,12 @@ fun SettingsScreen(
   settings: OverlaySettings,
   hasOverlayPermission: Boolean,
   isOverlayRunning: Boolean,
+  isImeEnabled: Boolean,
   onUpdateSettings: ((OverlaySettings) -> OverlaySettings) -> Unit,
   onStartAndDemoOverlay: () -> Unit,
   onDemoRealAutoDock: () -> Unit,
+  onOpenImeSettings: () -> Unit,
+  onShowImePicker: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -76,6 +80,14 @@ fun SettingsScreen(
       isOverlayRunning = isOverlayRunning,
       onStartAndDemoOverlay = onStartAndDemoOverlay,
       onDemoRealAutoDock = onDemoRealAutoDock,
+    )
+
+    // Group 0.5: Direct Input Keyboard (No Paste Required)
+    SectionTitle("直接输入（免粘贴）")
+    ImeSetupCard(
+      isImeEnabled = isImeEnabled,
+      onOpenImeSettings = onOpenImeSettings,
+      onShowImePicker = onShowImePicker,
     )
 
     // Group 1: Color Scheme & Free Line/Background Customizer
@@ -138,26 +150,39 @@ fun SettingsScreen(
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          val pct = (settings.edgeOpacity * 100).roundToInt()
+          val levelHint =
+            when {
+              pct <= 30 -> "高透明"
+              pct <= 65 -> "半透明"
+              pct < 98 -> "微透明"
+              else -> "实色不透明"
+            }
           Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Text(
-              text = "贴边隐藏透明度",
+              text = "贴边不透明度",
               style = MaterialTheme.typography.titleMedium,
               color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-              text = "${(settings.edgeOpacity * 100).roundToInt()}%",
+              text = "$pct%（$levelHint）",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.primary,
             )
           }
+          Text(
+            text = "左滑更透明（最低 15% 可透出底层文字），右滑至 100% 为实色",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
           Slider(
-            value = settings.edgeOpacity,
+            value = settings.edgeOpacity.coerceIn(0.15f, 1.00f),
             onValueChange = { value -> onUpdateSettings { it.copy(edgeOpacity = value) } },
-            valueRange = 0.20f..0.95f,
+            valueRange = 0.15f..1.00f,
             modifier = Modifier.testTag("slider_edge_opacity"),
           )
         }

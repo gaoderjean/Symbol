@@ -87,7 +87,7 @@ object ThemePalettePresets {
 data class OverlaySettings(
   val autoDockEnabled: Boolean = true,
   val autoDockDelayMs: Long = 2200L,
-  val edgeOpacity: Float = 0.55f,
+  val edgeOpacity: Float = 0.45f,
   val handleSize: HandleSizeOption = HandleSizeOption.STANDARD,
   val autoCollapseAfterCopy: Boolean = true,
   val collapseOnOutsideTouch: Boolean = true,

@@ -46,9 +46,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -163,7 +164,8 @@ fun EdgeDockInteractiveCard(
         )
         val handleAlpha by animateFloatAsState(
           targetValue =
-            if (sandboxState == SandboxState.DOCKED_TAB) settings.edgeOpacity else 1f,
+            if (sandboxState == SandboxState.DOCKED_TAB) settings.edgeOpacity.coerceIn(0.15f, 1.0f)
+            else 1f,
           label = "tabAlpha",
         )
 
@@ -183,6 +185,22 @@ fun EdgeDockInteractiveCard(
           label = "yPos",
         )
 
+        // Edge background markers so translucency is visually obvious behind the docked tab
+        Text(
+          text = "ABC\n123",
+          style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+          modifier = Modifier.align(Alignment.CenterStart).padding(start = 3.dp),
+        )
+        Text(
+          text = "消息\n正文",
+          style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+          modifier = Modifier.align(Alignment.CenterEnd).padding(end = 3.dp),
+        )
+
         // Subtle background instructional label
         Column(
           modifier = Modifier.align(Alignment.Center).padding(horizontal = 36.dp),
@@ -195,8 +213,7 @@ fun EdgeDockInteractiveCard(
           )
           Spacer(modifier = Modifier.height(2.dp))
           Text(
-            text =
-              "尺寸 ${settings.handleSize.label} · 透明度 ${(settings.edgeOpacity * 100).roundToInt()}%",
+            text = "尺寸 ${settings.handleSize.label} · 不透明度 ${(settings.edgeOpacity * 100).roundToInt()}%",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
           )
@@ -271,7 +288,10 @@ fun EdgeDockInteractiveCard(
               Modifier.offset { IntOffset(targetX.roundToInt(), targetY.roundToInt()) }
                 .width(tabWidthDp)
                 .height(tabHeightDp)
-                .alpha(handleAlpha)
+                .graphicsLayer {
+                  alpha = handleAlpha
+                  compositingStrategy = CompositingStrategy.Offscreen
+                }
                 .clip(tabShape)
                 .background(bgColor)
                 .border(1.dp, lineColor.copy(alpha = 0.35f), tabShape)

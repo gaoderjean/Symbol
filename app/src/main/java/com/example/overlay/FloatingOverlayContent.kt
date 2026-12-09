@@ -52,7 +52,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -110,7 +109,6 @@ fun FloatingOverlayRoot(
       OverlayMode.DOCKED_TAB -> {
         DockedEdgeTab(
           isDockedRight = isDockedRight,
-          opacity = settings.edgeOpacity,
           widthDp = settings.handleSize.tabWidthDp,
           heightDp = settings.handleSize.tabHeightDp,
           bgColor = bgColor,
@@ -156,7 +154,6 @@ private fun FloatingBubbleHandle(
 @Composable
 private fun DockedEdgeTab(
   isDockedRight: Boolean,
-  opacity: Float,
   widthDp: Int,
   heightDp: Int,
   bgColor: Color,
@@ -173,12 +170,11 @@ private fun DockedEdgeTab(
     modifier =
       Modifier.width(widthDp.dp)
         .height(heightDp.dp)
-        .alpha(opacity)
         .clip(shape)
-        .background(bgColor.copy(alpha = 0.94f))
+        .background(bgColor)
         .border(
-          width = 0.8.dp,
-          color = lineColor.copy(alpha = 0.38f),
+          width = 0.9.dp,
+          color = lineColor.copy(alpha = 0.45f),
           shape = shape,
         )
         .semantics { contentDescription = "已贴边隐藏的符号悬浮条，轻触展开" },

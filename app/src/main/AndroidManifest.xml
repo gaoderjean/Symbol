@@ -49,6 +49,19 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Floating special symbol quick-input overlay for use across applications" />
         </service>
+
+        <service
+            android:name=".ime.SymbolInputMethodService"
+            android:label="@string/ime_name"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/symbol_ime_method" />
+        </service>
     </application>
 
 </manifest>

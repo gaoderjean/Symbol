@@ -6,4 +6,5 @@
     <string name="notif_text">点击屏幕边缘悬浮标即可快速输入特殊符号</string>
     <string name="notif_action_stop">关闭悬浮</string>
     <string name="notif_action_expand">展开面板</string>
+    <string name="ime_name">拾符符号键盘</string>
 </resources>

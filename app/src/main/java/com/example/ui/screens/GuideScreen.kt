@@ -71,9 +71,12 @@ import kotlinx.coroutines.delay
 fun GuideScreen(
   hasOverlayPermission: Boolean,
   isOverlayRunning: Boolean,
+  isImeEnabled: Boolean,
   onRequestOverlayPermission: () -> Unit,
   onStartOverlay: () -> Unit,
   onExpandOverlay: () -> Unit,
+  onOpenImeSettings: () -> Unit,
+  onShowImePicker: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -251,16 +254,26 @@ fun GuideScreen(
       title = "贴边自动隐身手势",
       description =
         "• 拖动悬浮球可自由调整高度，松手后自动吸靠左/右边缘\n" +
-          "• 闲置 2 秒后自动缩窄为半透明边缘细条，避免误触与遮挡\n" +
+          "• 闲置 2 秒后自动缩窄为半透明边缘细条，透出底层内容不遮挡视野\n" +
           "• 轻触边缘细条即可弹出符号面板，点选符号或点击面板外立即自动收起",
     )
 
     GuideStepCard(
       stepNumber = "03",
       icon = Icons.Rounded.Keyboard,
-      title = "配合 Gboard 一键粘贴",
+      title = "两种输入方式随心选",
       description =
-        "在 Gboard 工具栏开启「剪贴板」功能。当你在悬浮面板点选特殊符号时，它会自动出现在 Gboard 键盘顶部的候选栏中，点一下即可直接上屏！面板默认不抢占输入框焦点，键盘不会收起。",
+        "• 直接上屏（免粘贴）：在「配置」中启用「拾符符号键盘」，聊天时点键盘切换键即可把符号直接打进输入框，点右上角「切回键盘」秒回 Gboard。\n" +
+          "• 悬浮球粘贴（不切键盘）：开启 Gboard 工具栏「剪贴板」，点选悬浮面板符号后直接点顶部候选条即可粘贴。",
+      actionContent = {
+        FilledTonalButton(
+          onClick = if (isImeEnabled) onShowImePicker else onOpenImeSettings,
+          shape = RoundedCornerShape(10.dp),
+          modifier = Modifier.testTag("guide_ime_action_button"),
+        ) {
+          Text(if (isImeEnabled) "切换输入法体验" else "开启拾符直输键盘")
+        }
+      },
     )
 
     // Interactive Test Sandbox
@@ -282,13 +295,25 @@ fun GuideScreen(
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
           )
-          if (hasOverlayPermission && isOverlayRunning) {
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(
-              onClick = onExpandOverlay,
+              onClick = if (isImeEnabled) onShowImePicker else onOpenImeSettings,
               shape = RoundedCornerShape(10.dp),
-              modifier = Modifier.height(36.dp).testTag("guide_test_expand_button"),
+              modifier = Modifier.height(36.dp).testTag("guide_test_ime_button"),
             ) {
-              Text("呼出悬浮面板", style = MaterialTheme.typography.labelMedium)
+              Text(
+                text = if (isImeEnabled) "切换拾符键盘" else "启用直输键盘",
+                style = MaterialTheme.typography.labelMedium,
+              )
+            }
+            if (hasOverlayPermission && isOverlayRunning) {
+              FilledTonalButton(
+                onClick = onExpandOverlay,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.height(36.dp).testTag("guide_test_expand_button"),
+              ) {
+                Text("呼出悬浮面板", style = MaterialTheme.typography.labelMedium)
+              }
             }
           }
         }
@@ -296,8 +321,8 @@ fun GuideScreen(
         OutlinedTextField(
           value = sandboxText,
           onValueChange = { sandboxText = it },
-          label = { Text("在此使用 Gboard 测试输入与粘贴") },
-          placeholder = { Text("点击此处弹出 Gboard，再轻触边缘悬浮条选符号...") },
+          label = { Text("在此测试直接输入或 Gboard 粘贴") },
+          placeholder = { Text("先点此处弹出键盘，再切换「拾符符号键盘」或轻触边缘悬浮条...") },
           minLines = 3,
           maxLines = 5,
           shape = RoundedCornerShape(12.dp),

@@ -95,7 +95,7 @@ class PreferencesRepository(private val context: Context) {
       OverlaySettings(
         autoDockEnabled = prefs[Keys.AUTO_DOCK] ?: true,
         autoDockDelayMs = prefs[Keys.AUTO_DOCK_DELAY_MS] ?: 2200L,
-        edgeOpacity = (prefs[Keys.EDGE_OPACITY] ?: 0.55f).coerceIn(0.20f, 0.95f),
+        edgeOpacity = (prefs[Keys.EDGE_OPACITY] ?: 0.45f).coerceIn(0.15f, 1.00f),
         handleSize =
           HandleSizeOption.entries.find { it.id == prefs[Keys.HANDLE_SIZE] }
             ?: HandleSizeOption.STANDARD,
@@ -181,7 +181,7 @@ class PreferencesRepository(private val context: Context) {
         OverlaySettings(
           autoDockEnabled = prefs[Keys.AUTO_DOCK] ?: true,
           autoDockDelayMs = prefs[Keys.AUTO_DOCK_DELAY_MS] ?: 2200L,
-          edgeOpacity = (prefs[Keys.EDGE_OPACITY] ?: 0.55f).coerceIn(0.20f, 0.95f),
+          edgeOpacity = (prefs[Keys.EDGE_OPACITY] ?: 0.45f).coerceIn(0.15f, 1.00f),
           handleSize =
             HandleSizeOption.entries.find { it.id == prefs[Keys.HANDLE_SIZE] }
               ?: HandleSizeOption.STANDARD,

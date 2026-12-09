@@ -1,12 +1,14 @@
 package com.example
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -90,14 +92,16 @@ private fun MinimalSymbolsApp(viewModel: MainViewModel = viewModel()) {
 
   var currentTab by remember { mutableStateOf(AppTab.SYMBOLS) }
   var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+  var isImeEnabled by remember { mutableStateOf(isSymbolImeEnabled(context)) }
   var hasAskedNotificationPermission by remember { mutableStateOf(false) }
   var pendingDemoAfterPermission by remember { mutableStateOf(false) }
 
-  // Re-check overlay permission whenever user returns from System Settings
+  // Re-check overlay & IME state whenever user returns from System Settings
   DisposableEffect(lifecycleOwner) {
     val observer = LifecycleEventObserver { _, event ->
       if (event == Lifecycle.Event.ON_RESUME) {
         hasOverlayPermission = Settings.canDrawOverlays(context)
+        isImeEnabled = isSymbolImeEnabled(context)
       }
     }
     lifecycleOwner.lifecycle.addObserver(observer)
@@ -137,6 +141,16 @@ private fun MinimalSymbolsApp(viewModel: MainViewModel = viewModel()) {
         Uri.parse("package:${context.packageName}"),
       )
     overlayPermissionLauncher.launch(intent)
+  }
+
+  val openImeSettings = {
+    context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+  }
+
+  val showImePicker = {
+    val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+    imm?.showInputMethodPicker()
+    Unit
   }
 
   val startOverlay = {
@@ -261,9 +275,12 @@ private fun MinimalSymbolsApp(viewModel: MainViewModel = viewModel()) {
                 settings = uiState.overlaySettings,
                 hasOverlayPermission = hasOverlayPermission,
                 isOverlayRunning = uiState.isOverlayRunning,
+                isImeEnabled = isImeEnabled,
                 onUpdateSettings = viewModel::updateOverlaySettings,
                 onStartAndDemoOverlay = startAndDemoOverlay,
                 onDemoRealAutoDock = { FloatingSymbolService.demoAutoDock(context) },
+                onOpenImeSettings = openImeSettings,
+                onShowImePicker = showImePicker,
                 modifier = constrainedModifier,
               )
             }
@@ -271,9 +288,12 @@ private fun MinimalSymbolsApp(viewModel: MainViewModel = viewModel()) {
               GuideScreen(
                 hasOverlayPermission = hasOverlayPermission,
                 isOverlayRunning = uiState.isOverlayRunning,
+                isImeEnabled = isImeEnabled,
                 onRequestOverlayPermission = requestOverlayPermission,
                 onStartOverlay = startOverlay,
                 onExpandOverlay = { FloatingSymbolService.expand(context) },
+                onOpenImeSettings = openImeSettings,
+                onShowImePicker = showImePicker,
                 modifier = constrainedModifier,
               )
             }
@@ -283,4 +303,10 @@ private fun MinimalSymbolsApp(viewModel: MainViewModel = viewModel()) {
     }
   }
   }
+}
+
+private fun isSymbolImeEnabled(context: Context): Boolean {
+  val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+    ?: return false
+  return imm.enabledInputMethodList.any { it.packageName == context.packageName }
 }

@@ -131,6 +131,7 @@ class FloatingSymbolService : Service() {
         val outsideTouchChanged = currentSettings.collapseOnOutsideTouch != updated.collapseOnOutsideTouch
         val autoDockChanged = currentSettings.autoDockEnabled != updated.autoDockEnabled
         val edgePrefChanged = currentSettings.dockEdgePreference != updated.dockEdgePreference
+        val opacityChanged = currentSettings.edgeOpacity != updated.edgeOpacity
         currentSettings = updated
         if (!hasInitializedPosition) {
           hasInitializedPosition = true
@@ -165,7 +166,7 @@ class FloatingSymbolService : Service() {
               overlayMode = OverlayMode.BUBBLE
             }
           }
-          if (sizeChanged || outsideTouchChanged || autoDockChanged || edgePrefChanged) {
+          if (sizeChanged || outsideTouchChanged || autoDockChanged || edgePrefChanged || opacityChanged) {
             applyWindowState(overlayMode)
           }
         }
@@ -322,13 +323,17 @@ class FloatingSymbolService : Service() {
           y = clampedY
         }
 
-    val container = OverlayTouchContainer(this)
+    val container =
+      OverlayTouchContainer(this).apply {
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
+      }
     container.setViewTreeLifecycleOwner(owner)
     container.setViewTreeSavedStateRegistryOwner(owner)
     container.setViewTreeViewModelStoreOwner(owner)
 
     val composeView =
       ComposeView(this).apply {
+        setBackgroundColor(android.graphics.Color.TRANSPARENT)
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
         setContent {
           FloatingOverlayRoot(
@@ -450,6 +455,7 @@ class FloatingSymbolService : Service() {
 
     windowLayoutParams.width = bubblePx
     windowLayoutParams.height = bubblePx
+    windowLayoutParams.alpha = 1.0f
     windowLayoutParams.flags = baseFlags(focusable = false, watchOutside = false)
     windowLayoutParams.x = startX
     windowLayoutParams.y = lastBubbleY
@@ -492,6 +498,7 @@ class FloatingSymbolService : Service() {
         val sizePx = dpToPx(currentSettings.handleSize.bubbleDp)
         windowLayoutParams.width = sizePx
         windowLayoutParams.height = sizePx
+        windowLayoutParams.alpha = 1.0f
         windowLayoutParams.flags = baseFlags(focusable = false, watchOutside = false)
         windowLayoutParams.x = if (isDockedRight) screenW - sizePx else 0
         windowLayoutParams.y = lastBubbleY.coerceIn(dpToPx(32), (screenH - sizePx - dpToPx(32)).coerceAtLeast(dpToPx(32)))
@@ -501,6 +508,7 @@ class FloatingSymbolService : Service() {
         val tabH = dpToPx(currentSettings.handleSize.tabHeightDp)
         windowLayoutParams.width = tabW
         windowLayoutParams.height = tabH
+        windowLayoutParams.alpha = currentSettings.edgeOpacity.coerceIn(0.15f, 1.0f)
         windowLayoutParams.flags = baseFlags(focusable = false, watchOutside = false)
         windowLayoutParams.x = if (isDockedRight) screenW - tabW else 0
         windowLayoutParams.y = lastBubbleY.coerceIn(dpToPx(32), (screenH - tabH - dpToPx(32)).coerceAtLeast(dpToPx(32)))
@@ -511,6 +519,7 @@ class FloatingSymbolService : Service() {
         val margin = dpToPx(12)
         windowLayoutParams.width = panelW
         windowLayoutParams.height = panelH
+        windowLayoutParams.alpha = 1.0f
         windowLayoutParams.flags =
           baseFlags(
             focusable = isSearchFocusable,
@@ -641,6 +650,7 @@ class FloatingSymbolService : Service() {
                 }
                 windowLayoutParams.width = bubblePx
                 windowLayoutParams.height = bubblePx
+                windowLayoutParams.alpha = 1.0f
               }
             }
             if (isDragging) {
