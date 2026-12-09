@@ -1,0 +1,6 @@
+{
+  "name": "拾符",
+  "description": "「拾符」是一款简约文艺的全局悬浮特殊符号输入工具，支持贴靠屏幕边缘自动收起隐藏，配合 Gboard 快捷输入各类符号与双语名言。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

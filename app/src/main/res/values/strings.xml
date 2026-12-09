@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">拾符</string>
+    <string name="notif_channel_name">悬浮符号球服务</string>
+    <string name="notif_channel_desc">保持特殊符号悬浮球在屏幕最上层快捷可用</string>
+    <string name="notif_title">拾符悬浮球运行中</string>
+    <string name="notif_text">点击屏幕边缘悬浮标即可快速输入特殊符号</string>
+    <string name="notif_action_stop">关闭悬浮</string>
+    <string name="notif_action_expand">展开面板</string>
+</resources>
