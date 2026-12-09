@@ -18,4 +18,6 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: my-android-app
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            debug.keystore
